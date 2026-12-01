@@ -8,6 +8,9 @@ const terms = await getCollection('glossary', ({ data }) => !data.draft);
 const graph = buildKnowledgeGraph(articles, terms);
 ---
 <BaseLayout title="知识图谱" description="探索文章、术语与生物学概念之间的关系">
-  <header class="page-hero"><span class="eyebrow">CONCEPTS & RELATIONSHIPS</span><h1>知识图谱</h1><p>从文章标签、正文链接和术语关联中自动提取概念与关系。</p><span class="count-label">{graph.nodes.length} 个节点 · {graph.edges.length} 条关系</span></header>
+  <header class="graph-intro">
+    <h1>知识图谱</h1>
+    <span>{graph.nodes.length} 个节点 · {graph.edges.length} 条关系</span>
+  </header>
   <section class="section graph-page"><KnowledgeGraph graph={graph} /></section>
 </BaseLayout>

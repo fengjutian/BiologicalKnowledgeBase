@@ -83,8 +83,36 @@ const { graph, title = '知识关系图谱', compact = false } = Astro.props;
       }
       const ns='http://www.w3.org/2000/svg', positions=new Map(visible.map((node,index)=>{const angle=index/Math.max(visible.length,1)*Math.PI*2; node.x||=width/2+Math.cos(angle)*Math.min(width,height)*.32; node.y||=height/2+Math.sin(angle)*Math.min(width,height)*.32; node.vx||=0; node.vy||=0; return [node.id,node] as const;}));
       const lines=edges.map((edge)=>{const line=document.createElementNS(ns,'line');line.classList.add('graph-edge',edge.type);const title=document.createElementNS(ns,'title');title.textContent=edge.label;line.append(title);svg.append(line);return{edge,line};});
-      const marks=visible.map((node)=>{const group=document.createElementNS(ns,'g');group.classList.add('graph-node',node.kind);group.setAttribute('tabindex','0');group.setAttribute('role','link');const circle=document.createElementNS(ns,'circle');circle.setAttribute('r',node.kind==='article'?'12':'9');const label=document.createElementNS(ns,'text');label.textContent=node.label.length>22?`${node.label.slice(0,22)}…`:node.label;label.setAttribute('x','15');label.setAttribute('y','4');group.append(circle,label);svg.append(group);const open=()=>node.href&&(location.href=sitePath(node.href));group.addEventListener('click',open);group.addEventListener('keydown',(event)=>{if(event.key==='Enter')open();});group.addEventListener('pointerdown',(event)=>{drag=node;group.setPointerCapture(event.pointerId);});group.addEventListener('pointermove',(event)=>{if(drag!==node)return;const rect=svg.getBoundingClientRect();node.x=(event.clientX-rect.left)*width/rect.width;node.y=(event.clientY-rect.top)*height/rect.height;});group.addEventListener('pointerup',()=>{drag=undefined;});return{node,group};});
-      let ticks=0; const simulate=()=>{for(const node of visible){if(drag===node)continue;node.vx+=(width/2-node.x)*.0008;node.vy+=(height/2-node.y)*.0008;for(const other of visible){if(node===other)continue;const dx=node.x-other.x,dy=node.y-other.y,d2=Math.max(dx*dx+dy*dy,120);node.vx+=dx/d2*160;node.vy+=dy/d2*160;}}for(const edge of edges){const a=positions.get(edge.source)!,b=positions.get(edge.target)!,dx=b.x-a.x,dy=b.y-a.y,distance=Math.max(Math.hypot(dx,dy),1),force=(distance-115)*.04/distance;if(drag!==a){a.vx+=dx*force;a.vy+=dy*force;}if(drag!==b){b.vx-=dx*force;b.vy-=dy*force;}}for(const node of visible){if(drag!==node){node.vx=Math.max(-8,Math.min(8,node.vx*.72));node.vy=Math.max(-8,Math.min(8,node.vy*.72));node.x+=node.vx;node.y+=node.vy;}node.x=Math.max(18,Math.min(width-18,node.x));node.y=Math.max(18,Math.min(height-18,node.y));}for(const{edge,line}of lines){const a=positions.get(edge.source)!,b=positions.get(edge.target)!;line.setAttribute('x1',`${a.x}`);line.setAttribute('y1',`${a.y}`);line.setAttribute('x2',`${b.x}`);line.setAttribute('y2',`${b.y}`);}for(const{node,group}of marks)group.setAttribute('transform',`translate(${node.x} ${node.y})`);if(++ticks<360||drag)frame=requestAnimationFrame(simulate);};cancelAnimationFrame(frame);simulate();
+      const marks=visible.map((node)=>{const group=document.createElementNS(ns,'g');group.classList.add('graph-node',node.kind);group.setAttribute('tabindex','0');group.setAttribute('role','link');const circle=document.createElementNS(ns,'circle');circle.setAttribute('r',node.kind==='article'?'12':'9');const label=document.createElementNS(ns,'text');label.textContent=node.label.length>22?`${node.label.slice(0,22)}…`:node.label;label.setAttribute('x','15');label.setAttribute('y','4');group.append(circle,label);svg.append(group);const open = () => { if (node.href) location.href = sitePath(node.href); };
+        let start: { x: number; y: number } | undefined;
+        let moved = false;
+        group.addEventListener('click', () => { if (!moved) open(); });
+        group.addEventListener('keydown', (event) => { if (event.key === 'Enter') open(); });
+        group.addEventListener('pointerdown', (event) => {
+          if (event.button !== 0 || drag) return;
+          start = { x: event.clientX, y: event.clientY };
+          moved = false;
+          drag = node;
+          group.setPointerCapture(event.pointerId);
+        });
+        group.addEventListener('pointermove', (event) => {
+          if (drag !== node || !start || !group.hasPointerCapture(event.pointerId)) return;
+          if (!moved && Math.hypot(event.clientX - start.x, event.clientY - start.y) < 4) return;
+          const transform = svg.getScreenCTM();
+          if (!transform) return;
+          moved = true;
+          const point = new DOMPoint(event.clientX, event.clientY).matrixTransform(transform.inverse());
+          node.x = point.x;
+          node.y = point.y;
+          node.vx = node.vy = 0;
+          if (!frame) frame = requestAnimationFrame(simulate);
+        });
+        group.addEventListener('lostpointercapture', () => {
+          if (drag === node) drag = undefined;
+          start = undefined;
+        });
+        return { node, group };});
+      let ticks=0; const simulate=()=>{frame=0;for(const node of visible){if(drag===node)continue;node.vx+=(width/2-node.x)*.0008;node.vy+=(height/2-node.y)*.0008;for(const other of visible){if(node===other)continue;const dx=node.x-other.x,dy=node.y-other.y,d2=Math.max(dx*dx+dy*dy,120);node.vx+=dx/d2*160;node.vy+=dy/d2*160;}}for(const edge of edges){const a=positions.get(edge.source)!,b=positions.get(edge.target)!,dx=b.x-a.x,dy=b.y-a.y,distance=Math.max(Math.hypot(dx,dy),1),force=(distance-115)*.04/distance;if(drag!==a){a.vx+=dx*force;a.vy+=dy*force;}if(drag!==b){b.vx-=dx*force;b.vy-=dy*force;}}for(const node of visible){if(drag!==node){node.vx=Math.max(-8,Math.min(8,node.vx*.72));node.vy=Math.max(-8,Math.min(8,node.vy*.72));node.x+=node.vx;node.y+=node.vy;}node.x=Math.max(18,Math.min(width-18,node.x));node.y=Math.max(18,Math.min(height-18,node.y));}for(const{edge,line}of lines){const a=positions.get(edge.source)!,b=positions.get(edge.target)!;line.setAttribute('x1',`${a.x}`);line.setAttribute('y1',`${a.y}`);line.setAttribute('x2',`${b.x}`);line.setAttribute('y2',`${b.y}`);}for(const{node,group}of marks)group.setAttribute('transform',`translate(${node.x} ${node.y})`);if(++ticks<360||drag)frame=requestAnimationFrame(simulate);};cancelAnimationFrame(frame);simulate();
     };
     search?.addEventListener('input', () => {
       query = search.value.trim().toLocaleLowerCase();
