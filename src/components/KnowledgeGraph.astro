@@ -1,0 +1,31 @@
+---
+import type { KnowledgeGraph } from '../lib/knowledge-graph';
+interface Props { graph: KnowledgeGraph; title?: string; compact?: boolean; }
+const { graph, title = '知识关系图谱', compact = false } = Astro.props;
+---
+<section class:list={['knowledge-graph', { compact }]} data-knowledge-graph data-graph={JSON.stringify(graph)}>
+  <div class="graph-heading"><div><span class="eyebrow">KNOWLEDGE GRAPH</span><h2>{title}</h2></div><div class="graph-tools">{!compact && <input type="search" placeholder="搜索文章或概念" aria-label="搜索图谱节点" data-graph-search />}<button type="button" data-graph-reset>重置视图</button></div></div>
+  <div class="graph-legend" aria-label="节点图例"><span><i class="article"></i>文章</span><span><i class="term"></i>术语</span><span><i class="concept"></i>概念</span></div>
+  <div class="graph-canvas" data-graph-canvas><svg role="img" aria-label="可交互的知识关系图"></svg><p class="graph-empty" hidden>没有匹配的节点</p></div>
+  <p class="graph-help">拖动节点探索关系；点击节点打开对应内容。关系来自文章标签、正文链接与术语关联字段。</p>
+</section>
+<script>
+  import { sitePath } from '../site-path';
+  type NodeDatum = { id:string; label:string; kind:string; href?:string; x:number; y:number; vx:number; vy:number };
+  type EdgeDatum = { source:string; target:string; label:string; type:string };
+  document.querySelectorAll<HTMLElement>('[data-knowledge-graph]').forEach((root) => {
+    if (root.dataset.ready) return; root.dataset.ready = 'true';
+    const data = JSON.parse(root.dataset.graph || '{"nodes":[],"edges":[]}') as { nodes:NodeDatum[]; edges:EdgeDatum[] };
+    const canvas = root.querySelector<HTMLElement>('[data-graph-canvas]')!; const svg = canvas.querySelector('svg')!; const search = root.querySelector<HTMLInputElement>('[data-graph-search]'); const reset = root.querySelector<HTMLButtonElement>('[data-graph-reset]')!; const empty = root.querySelector<HTMLElement>('.graph-empty')!;
+    let query = '', drag:NodeDatum|undefined, frame = 0;
+    const draw = () => {
+      const width = Math.max(canvas.clientWidth,320), height = canvas.clientHeight; svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
+      const visible = data.nodes.filter((node) => !query || node.label.toLocaleLowerCase().includes(query)); const ids = new Set(visible.map((node)=>node.id)); const edges = data.edges.filter((edge)=>ids.has(edge.source)&&ids.has(edge.target)); empty.hidden=visible.length>0; svg.replaceChildren();
+      const ns='http://www.w3.org/2000/svg', positions=new Map(visible.map((node,index)=>{const angle=index/Math.max(visible.length,1)*Math.PI*2; node.x||=width/2+Math.cos(angle)*Math.min(width,height)*.32; node.y||=height/2+Math.sin(angle)*Math.min(width,height)*.32; node.vx||=0; node.vy||=0; return [node.id,node] as const;}));
+      const lines=edges.map((edge)=>{const line=document.createElementNS(ns,'line');line.classList.add('graph-edge',edge.type);const title=document.createElementNS(ns,'title');title.textContent=edge.label;line.append(title);svg.append(line);return{edge,line};});
+      const marks=visible.map((node)=>{const group=document.createElementNS(ns,'g');group.classList.add('graph-node',node.kind);group.setAttribute('tabindex','0');group.setAttribute('role','link');const circle=document.createElementNS(ns,'circle');circle.setAttribute('r',node.kind==='article'?'12':'9');const label=document.createElementNS(ns,'text');label.textContent=node.label.length>22?`${node.label.slice(0,22)}…`:node.label;label.setAttribute('x','15');label.setAttribute('y','4');group.append(circle,label);svg.append(group);const open=()=>node.href&&(location.href=sitePath(node.href));group.addEventListener('click',open);group.addEventListener('keydown',(event)=>{if(event.key==='Enter')open();});group.addEventListener('pointerdown',(event)=>{drag=node;group.setPointerCapture(event.pointerId);});group.addEventListener('pointermove',(event)=>{if(drag!==node)return;const rect=svg.getBoundingClientRect();node.x=(event.clientX-rect.left)*width/rect.width;node.y=(event.clientY-rect.top)*height/rect.height;});group.addEventListener('pointerup',()=>{drag=undefined;});return{node,group};});
+      let ticks=0; const simulate=()=>{for(const node of visible){if(drag===node)continue;node.vx+=(width/2-node.x)*.0008;node.vy+=(height/2-node.y)*.0008;for(const other of visible){if(node===other)continue;const dx=node.x-other.x,dy=node.y-other.y,d2=Math.max(dx*dx+dy*dy,120);node.vx+=dx/d2*.18;node.vy+=dy/d2*.18;}}for(const edge of edges){const a=positions.get(edge.source)!,b=positions.get(edge.target)!,dx=b.x-a.x,dy=b.y-a.y,distance=Math.max(Math.hypot(dx,dy),1),force=(distance-115)*.0007;if(drag!==a){a.vx+=dx*force;a.vy+=dy*force;}if(drag!==b){b.vx-=dx*force;b.vy-=dy*force;}}for(const node of visible){if(drag!==node){node.vx*=.9;node.vy*=.9;node.x+=node.vx;node.y+=node.vy;}node.x=Math.max(18,Math.min(width-18,node.x));node.y=Math.max(18,Math.min(height-18,node.y));}for(const{edge,line}of lines){const a=positions.get(edge.source)!,b=positions.get(edge.target)!;line.setAttribute('x1',`${a.x}`);line.setAttribute('y1',`${a.y}`);line.setAttribute('x2',`${b.x}`);line.setAttribute('y2',`${b.y}`);}for(const{node,group}of marks)group.setAttribute('transform',`translate(${node.x} ${node.y})`);if(++ticks<360||drag)frame=requestAnimationFrame(simulate);};cancelAnimationFrame(frame);simulate();
+    };
+    search?.addEventListener('input',()=>{query=search.value.trim().toLocaleLowerCase();draw();});reset.addEventListener('click',()=>{for(const node of data.nodes){node.x=0;node.y=0;}draw();});new ResizeObserver(draw).observe(canvas);draw();
+  });
+</script>

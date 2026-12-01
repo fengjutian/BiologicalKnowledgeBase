@@ -3,6 +3,8 @@ import { sitePath } from '../../site-path';
 import { ArrowLeft, ArrowRight, List } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleDrawer from '../../components/ArticleDrawer.astro';
+import KnowledgeGraph from '../../components/KnowledgeGraph.astro';
+import { buildKnowledgeGraph, focusKnowledgeGraph } from '../../lib/knowledge-graph';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -16,6 +18,8 @@ const { article } = Astro.props;
 const { Content, headings } = await render(article);
 const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const allArticles = await getCollection('biology', ({ data }) => !data.draft);
+const allTerms = await getCollection('glossary', ({ data }) => !data.draft);
+const localGraph = focusKnowledgeGraph(buildKnowledgeGraph(allArticles, allTerms), `article:${article.id}`);
 const related = allArticles
   .filter((item) => item.id !== article.id && item.data.categorySlug === article.data.categorySlug)
   .slice(0, 4);
@@ -47,6 +51,7 @@ const related = allArticles
         </nav>
       )}
       <div class="markdown-content"><Content /></div>
+      {localGraph.nodes.length > 1 && <KnowledgeGraph graph={localGraph} title="本文概念与关联" compact />}
       {related.length > 0 && (
         <section class="related">
           <h2>继续探索</h2>
