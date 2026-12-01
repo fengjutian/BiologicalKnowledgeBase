@@ -206,6 +206,7 @@ Gibson 组装（[Gibson et al., 2009](https://doi.org/10.1038/nmeth.1318)）用 
 
 ## 10. 相关概念
 
+- [pUC19](/glossary/puc19/)——本文反复拆解的那条 2,686 bp 载体，术语卡里有一页版属性表。
 - [Vector（载体）：不是装基因的容器，而是一份可执行的复制契约](/knowledge/biotechnology/vector/)——MCS 只是载体的三项承诺之一，复制和筛选同样不能缺。
 - [Insert（插入片段）：从序列到重组质粒](/knowledge/biotechnology/insert/)——插入片段一侧的设计、接头、读框与验证。
 - [限制性内切酶与酶切位点](/knowledge/biotechnology/restriction-enzyme/)——识别序列、切口位置、末端形态和片段计算。

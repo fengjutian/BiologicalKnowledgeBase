@@ -41,6 +41,37 @@ draft: false
 例如：
 限制性内切酶（Restriction Endonuclease）。
 
+## 术语词条（glossary 集合）
+
+`src/content/glossary/<slug>.md`，一个词一条，回答“X 是什么”。与文章的分工见 ARCHITECTURE.md「内容分层」：术语卡只给定义、属性和出处，不承担论证。
+
+```yaml
+---
+term: pUC19
+en: pUC19 plasmid
+abbr: ""
+aliases: ["pUC 19", "pUC19 质粒"]
+description: "一句话定义，出现在列表卡和搜索结果里。"
+category: "生物技术"
+categorySlug: "biotechnology"
+tags: ["质粒", "克隆载体"]
+relatedTerms: []
+relatedArticles: ["biotechnology/vector"]
+sources:
+  - label: "NCBI Nucleotide：pUC19, M77789.1"
+    url: "https://www.ncbi.nlm.nih.gov/nuccore/M77789.1"
+date: 2026-12-01
+draft: false
+---
+```
+
+规则：
+
+- 正文 600–900 字，结构为「一句话定义 → 关键属性表 → 两三条边界说明 → 展开阅读」。需要论证就写文章，词条只做索引。
+- 属性必须可核对：给序列登录号、目录号或原始论文；不要写“常用载体之一”这类无法验证的话。
+- `relatedArticles` 填 biology 的 id（不含 `.md`），`relatedTerms` 填 glossary 的 id。
+- 文章里提到该对象时链到词条，并且不要再维护一份完整属性表——否则两处会漂移。
+
 ## 插图规则
 
 - 图片放在 `public/images/<article-slug>/`，正文用绝对路径引用：`/images/<article-slug>/fig-01-xxx.png`。

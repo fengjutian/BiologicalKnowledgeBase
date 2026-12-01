@@ -116,7 +116,7 @@ DNA 是双链、反向平行的。说 Insert 的 5′ 端和 3′ 端，默认�
 
 ## 5. 完整例子：把 717 bp 的 GFP ORF 放进 pUC19
 
-下面用一条具体的 GFP ORF 走完流程。数值取自 pUC19（NCBI 登录号 M77789.1）和 *Aequorea victoria* GFP mRNA（M62653.1）的参考序列；实际构建前仍要用自己实验室的载体图谱和测序结果核对。
+下面用一条具体的 GFP ORF 走完流程。数值取自 pUC19（NCBI 登录号 M77789.1）和 *Aequorea victoria* GFP mRNA（M62653.1）的参考序列；实际构建前仍要用自己实验室的载体图谱和测序结果核对。pUC19 的元件清单与属性表见术语卡：[pUC19](/glossary/puc19/)。
 
 | 角色 | 本示例的设定 |
 |---|---|

@@ -33,11 +33,11 @@ Fuse.js in Browser
 
 ## 3. 内容流
 
-1. 编辑者在 `src/content/biology/` 创建 Markdown 文件。
-2. Astro Loader 扫描文件。
-3. Zod 校验 frontmatter。
+1. 编辑者在 `src/content/biology/` 创建 Markdown 文件，或在 `src/content/glossary/` 创建术语词条。
+2. Astro Loader 扫描两个集合（`biology`、`glossary`）。
+3. Zod 分别校验两套 frontmatter。
 4. `draft: true` 内容被排除。
-5. Astro 在构建时生成静态页面和搜索 JSON。
+5. Astro 在构建时生成静态页面和搜索 JSON（文章与术语合并在同一个索引里）。
 6. 浏览器加载搜索索引并使用 Fuse.js 查询。
 
 ## 4. 路由设计
@@ -45,13 +45,24 @@ Fuse.js in Browser
 文章路由根据内容 ID 生成：
 `/knowledge/{categorySlug}/{articleSlug}/`
 
+术语路由同样按内容 ID 生成：
+`/glossary/{termSlug}/`，列表页为 `/glossary/`
+
 分类路由由分类配置生成：
 `/category/{categorySlug}/`
 
-## 5. 未来扩展
+## 5. 内容分层
 
-### 术语层
-独立维护中英文术语、缩写、同义词、定义与来源。
+两套集合的职责不重叠，这是它们能共存的前提：
+
+| 层 | 集合 | 回答的问题 | 写法 |
+|---|---|---|---|
+| 术语层 | `glossary` | X 是什么 | 定义 + 可核对属性 + 出处，一屏内读完，论证交给文章 |
+| 知识层 | `biology` | 为什么、怎么运作、哪里会错 | 论点驱动的长文，带图、误区与引用 |
+
+同一个对象（如 pUC19）只在一层承载完整描述，另一层用链接指过去。改属性只改术语卡，改机制只改文章。
+
+## 6. 未来扩展
 
 ### 知识关系层
 采用有向关系数据，例如：

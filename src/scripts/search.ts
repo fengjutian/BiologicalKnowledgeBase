@@ -3,6 +3,8 @@ import { sitePath } from '../site-path';
 
 type SearchRecord = {
   id: string;
+  kind: 'article' | 'term';
+  href: string;
   title: string;
   description: string;
   category: string;
@@ -35,11 +37,11 @@ if (input && results && status) {
     for (const item of items) {
       const link = document.createElement('a');
       link.className = 'article-card';
-      link.href = sitePath(`/knowledge/${item.id}/`);
+      link.href = sitePath(item.href);
 
       const category = document.createElement('span');
       category.className = 'eyebrow';
-      category.textContent = item.category;
+      category.textContent = item.kind === 'term' ? `术语 · ${item.category}` : item.category;
 
       const title = document.createElement('h3');
       title.textContent = item.title;
@@ -52,11 +54,23 @@ if (input && results && status) {
     }
   };
 
+  const countLabel = () => {
+    const terms = records.filter((record) => record.kind === 'term').length;
+    const articles = records.length - terms;
+    return `${articles} 篇文章、${terms} 条术语`;
+  };
+
+  /** 默认视图：先给两条术语（一个问题一条），再补文章。 */
+  const overview = () => [
+    ...records.filter((record) => record.kind === 'term').slice(0, 2),
+    ...records.filter((record) => record.kind === 'article').slice(0, 4)
+  ];
+
   const search = () => {
     const query = input.value.trim();
     if (!query) {
-      status.textContent = `知识库共有 ${records.length} 篇文章。输入关键词开始搜索。`;
-      render(records.slice(0, 6));
+      status.textContent = `知识库共有 ${countLabel()}。输入关键词开始搜索。`;
+      render(overview());
       return;
     }
     const matches = fuse.search(query).map((result) => result.item);
@@ -65,6 +79,6 @@ if (input && results && status) {
   };
 
   input.addEventListener('input', search);
-  status.textContent = `搜索索引已就绪，共 ${records.length} 篇文章。`;
-  render(records.slice(0, 6));
+  status.textContent = `搜索索引已就绪，共 ${countLabel()}。`;
+  render(overview());
 }

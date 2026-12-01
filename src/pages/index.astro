@@ -11,6 +11,8 @@ const articles = (await getCollection('biology', ({ data }) => !data.draft))
   .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
 const featured = articles.filter((article) => article.data.featured).slice(0, 3);
 const latest = articles.slice(0, 6);
+const terms = (await getCollection('glossary', ({ data }) => !data.draft))
+  .sort((a, b) => a.data.term.localeCompare(b.data.term, 'en', { numeric: true }));
 ---
 <BaseLayout title="生物知识库" description="从分子生物学到 DNA 测序，探索生命科学知识。">
   <section class="hero">
@@ -78,4 +80,23 @@ const latest = articles.slice(0, 6);
       <div class="empty-state">知识库已准备就绪。添加 Markdown 文章后，内容会自动显示在这里。</div>
     )}
   </section>
+
+  {terms.length > 0 && (
+    <section class="section section-soft">
+      <div class="section-heading">
+        <div><span class="eyebrow">GLOSSARY · 术语速查</span><h2>一个词，一页说清</h2></div>
+        <a class="text-link" href={sitePath('/glossary/')}>浏览术语词典 <ArrowRight size={15} aria-hidden="true" /></a>
+      </div>
+      <div class="term-grid">
+        {terms.slice(0, 3).map((entry) => (
+          <a class="term-card" href={sitePath(`/glossary/${entry.id}/`)}>
+            <span class="term-card-en">{entry.data.en}</span>
+            <h3>{entry.data.term}</h3>
+            <p>{entry.data.description}</p>
+            <span class="term-card-foot">{entry.data.category} <ArrowRight size={13} aria-hidden="true" /></span>
+          </a>
+        ))}
+      </div>
+    </section>
+  )}
 </BaseLayout>

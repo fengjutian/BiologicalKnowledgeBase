@@ -1,0 +1,69 @@
+---
+import { sitePath } from '../../site-path';
+import { ArrowLeft, ArrowRight, BookMarked } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+
+const terms = (await getCollection('glossary', ({ data }) => !data.draft)).sort((a, b) =>
+  a.data.term.localeCompare(b.data.term, 'en', { numeric: true })
+);
+const withEnglish = terms.filter((term) => /^[\x00-\x7F]/.test(term.data.term));
+const withChinese = terms.filter((term) => !/^[\x00-\x7F]/.test(term.data.term));
+const ordered = [...withEnglish, ...withChinese];
+---
+<BaseLayout title="术语词典" description="生物学与分子克隆术语的一页定义：英文名、属性、出处，以及与对应文章的链接。">
+  <section class="page-hero">
+    <a class="back-link" href={sitePath('/')}><ArrowLeft size={15} aria-hidden="true" /> 返回首页</a>
+    <span class="eyebrow">GLOSSARY · 术语层</span>
+    <h1 class="category-title"><span class="category-title-icon"><BookMarked size={34} aria-hidden="true" /></span>术语词典</h1>
+    <p>一个词一条。给定义、给可核对的属性、给出处；要展开机制，再顺着链接去读文章。</p>
+    <span class="count-label">{ordered.length} 条术语</span>
+  </section>
+  <section class="section">
+    {ordered.length > 0 ? (
+      <>
+        <label class="term-filter">
+          <input id="term-filter" type="search" placeholder="按词条、英文名或别名筛选…" autocomplete="off" aria-label="筛选术语" />
+        </label>
+        <p id="term-filter-status" class="term-filter-status" aria-live="polite"></p>
+        <div class="term-grid" id="term-grid">
+          {ordered.map((entry) => (
+            <a class="term-card" href={sitePath(`/glossary/${entry.id}/`)} data-search={`${entry.data.term} ${entry.data.en} ${entry.data.aliases.join(' ')}`.toLowerCase()}>
+              <span class="term-card-en">{entry.data.en}</span>
+              <h3>{entry.data.term}</h3>
+              <p>{entry.data.description}</p>
+              <span class="term-card-foot">{entry.data.category} <ArrowRight size={13} aria-hidden="true" /></span>
+            </a>
+          ))}
+        </div>
+        <div class="empty-state" id="term-empty" hidden>没有匹配的术语。</div>
+      </>
+    ) : (
+      <div class="empty-state">术语层已就绪。添加 Markdown 词条后会显示在这里。</div>
+    )}
+  </section>
+</BaseLayout>
+
+<script>
+  const input = document.querySelector<HTMLInputElement>('#term-filter');
+  const grid = document.querySelector<HTMLDivElement>('#term-grid');
+  const status = document.querySelector<HTMLParagraphElement>('#term-filter-status');
+  const empty = document.querySelector<HTMLDivElement>('#term-empty');
+
+  if (input && grid && status && empty) {
+    const cards = Array.from(grid.querySelectorAll<HTMLAnchorElement>('.term-card'));
+    const apply = () => {
+      const query = input.value.trim().toLowerCase();
+      let shown = 0;
+      for (const card of cards) {
+        const hit = !query || (card.dataset.search ?? '').includes(query);
+        card.hidden = !hit;
+        if (hit) shown += 1;
+      }
+      empty.hidden = shown > 0;
+      status.textContent = query ? `匹配 ${shown} / ${cards.length} 条` : `共 ${cards.length} 条，按词条排序`;
+    };
+    input.addEventListener('input', apply);
+    apply();
+  }
+</script>

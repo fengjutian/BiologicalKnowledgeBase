@@ -1,0 +1,94 @@
+---
+import { sitePath } from '../../site-path';
+import { ArrowLeft, ArrowRight, ArrowUpRight, BookMarked } from '@lucide/astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, getEntry, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const terms = await getCollection('glossary', ({ data }) => !data.draft);
+  return terms.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content, headings } = await render(entry);
+const contents = headings.filter(({ depth }) => depth === 2);
+
+const articles = await getCollection('biology', ({ data }) => !data.draft);
+const relatedArticles = entry.data.relatedArticles
+  .map((id) => articles.find((article) => article.id === id))
+  .filter((article): article is NonNullable<typeof article> => Boolean(article));
+
+const relatedTerms = (
+  await Promise.all(entry.data.relatedTerms.map((id) => getEntry('glossary', id)))
+).filter((term): term is NonNullable<typeof term> => Boolean(term) && !term!.data.draft);
+
+const aliases = entry.data.aliases.filter(Boolean);
+const categoryLink = `/category/${entry.data.categorySlug}/`;
+---
+<BaseLayout title={`${entry.data.term} · 术语`} description={entry.data.description}>
+  <div class="article-shell term-shell">
+    <a class="back-link" href={sitePath('/glossary/')}><ArrowLeft size={15} aria-hidden="true" /> 术语词典</a>
+    <article class="prose">
+      <header class="article-heading term-heading">
+        <span class="eyebrow">术语 · {entry.data.category}</span>
+        <h1>{entry.data.term}</h1>
+        <p class="term-en">
+          {entry.data.en}{entry.data.abbr ? ` · ${entry.data.abbr}` : ''}
+        </p>
+        <p class="article-description">{entry.data.description}</p>
+        {aliases.length > 0 && (
+          <p class="term-alias">别名：{aliases.join(' / ')}</p>
+        )}
+        <div class="tag-row">{entry.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+      </header>
+
+      {contents.length > 0 && (
+        <nav class="article-toc" aria-labelledby="term-toc-title">
+          <h2 id="term-toc-title"><BookMarked size={18} aria-hidden="true" /> 本页内容</h2>
+          <ul>
+            {contents.map(({ slug, text }) => (
+              <li><a href={`#${encodeURIComponent(slug)}`}>{text}</a></li>
+            ))}
+          </ul>
+        </nav>
+      )}
+
+      <div class="markdown-content"><Content /></div>
+
+      {relatedTerms.length > 0 && (
+        <section class="related">
+          <h2>相关术语</h2>
+          {relatedTerms.map((term) => (
+            <a href={sitePath(`/glossary/${term!.id}/`)}>{term!.data.term} · {term!.data.en}<ArrowRight size={16} aria-hidden="true" /></a>
+          ))}
+        </section>
+      )}
+
+      {relatedArticles.length > 0 && (
+        <section class="related">
+          <h2>展开阅读</h2>
+          {relatedArticles.map((article) => (
+            <a href={sitePath(`/knowledge/${article.id}/`)}>{article.data.title}<ArrowRight size={16} aria-hidden="true" /></a>
+          ))}
+        </section>
+      )}
+
+      {entry.data.sources.length > 0 && (
+        <section class="term-sources">
+          <h2>出处</h2>
+          <ul>
+            {entry.data.sources.map((source) => (
+              <li>
+                <a href={source.url} target="_blank" rel="noopener noreferrer">{source.label} <ArrowUpRight size={13} aria-hidden="true" /></a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      <p class="term-category-link">
+        所属领域：<a href={sitePath(categoryLink)}>{entry.data.category}</a>
+      </p>
+    </article>
+  </div>
+</BaseLayout>
