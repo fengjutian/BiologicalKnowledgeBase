@@ -66,6 +66,7 @@ const related = allArticles
 <script>
   const toc = document.querySelector('.article-toc');
   const content = document.querySelector('.prose > .markdown-content');
+  const header = document.querySelector<HTMLElement>('.site-header');
 
   if (toc && content) {
     const entries = new Map(
@@ -115,8 +116,9 @@ const related = allArticles
     function syncDirectory() {
       frame = 0;
       let current = targets[0]?.link;
+      const activeOffset = (header?.offsetHeight ?? 0) + 32;
       for (const { link, target } of targets) {
-        if (target.getBoundingClientRect().top > 32) break;
+        if (target.getBoundingClientRect().top > activeOffset) break;
         current = link;
       }
       if (!current || current === active) return;

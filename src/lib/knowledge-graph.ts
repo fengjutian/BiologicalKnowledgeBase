@@ -45,6 +45,12 @@ export function buildKnowledgeGraph(articles: Article[], terms: Term[]): Knowled
 
 export function focusKnowledgeGraph(graph: KnowledgeGraph, rootId: string, depth = 1): KnowledgeGraph {
   const included = new Set([rootId]);
-  for (let step = 0; step < depth; step++) for (const edge of graph.edges) if (included.has(edge.source) || included.has(edge.target)) { included.add(edge.source); included.add(edge.target); }
+  for (let step = 0; step < depth; step++) {
+    const previous = new Set(included);
+    for (const edge of graph.edges) {
+      if (previous.has(edge.source)) included.add(edge.target);
+      if (previous.has(edge.target)) included.add(edge.source);
+    }
+  }
   return { nodes: graph.nodes.filter((node) => included.has(node.id)), edges: graph.edges.filter((edge) => included.has(edge.source) && included.has(edge.target)) };
 }
