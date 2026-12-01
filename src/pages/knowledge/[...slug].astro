@@ -1,5 +1,5 @@
 ---
-import { ArrowLeft, ArrowRight } from '@lucide/astro';
+import { ArrowLeft, ArrowRight, List } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection, render } from 'astro:content';
 
@@ -11,7 +11,8 @@ export async function getStaticPaths() {
   }));
 }
 const { article } = Astro.props;
-const { Content } = await render(article);
+const { Content, headings } = await render(article);
+const contents = headings.filter(({ depth }) => depth === 2 || depth === 3);
 const allArticles = await getCollection('biology', ({ data }) => !data.draft);
 const related = allArticles
   .filter((item) => item.id !== article.id && item.data.categorySlug === article.data.categorySlug)
@@ -31,6 +32,18 @@ const related = allArticles
         </div>
         <div class="tag-row">{article.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
       </header>
+      {contents.length > 0 && (
+        <nav class="article-toc" aria-labelledby="article-toc-title">
+          <h2 id="article-toc-title"><List size={18} aria-hidden="true" /> 目录</h2>
+          <ul>
+            {contents.map(({ depth, slug, text }) => (
+              <li class:list={{ 'toc-subheading': depth === 3 }}>
+                <a href={`#${encodeURIComponent(slug)}`}>{text}</a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
       <div class="markdown-content"><Content /></div>
       {related.length > 0 && (
         <section class="related">
