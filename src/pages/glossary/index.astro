@@ -1,6 +1,6 @@
 ---
 import { sitePath } from '../../site-path';
-import { ArrowLeft, ArrowRight, BookMarked } from '@lucide/astro';
+import { ArrowRight } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleDrawer from '../../components/ArticleDrawer.astro';
 import { getCollection } from 'astro:content';
@@ -13,14 +13,8 @@ const withChinese = terms.filter((term) => !/^[\x00-\x7F]/.test(term.data.term))
 const ordered = [...withEnglish, ...withChinese];
 ---
 <BaseLayout title="术语词典" description="生物学与分子克隆术语的一页定义：英文名、属性、出处，以及与对应文章的链接。">
-  <section class="page-hero">
-    <a class="back-link" href={sitePath('/')}><ArrowLeft size={15} aria-hidden="true" /> 返回首页</a>
-    <span class="eyebrow">GLOSSARY · 术语层</span>
-    <h1 class="category-title"><span class="category-title-icon"><BookMarked size={34} aria-hidden="true" /></span>术语词典</h1>
-    <p>一个词一条。给定义、给可核对的属性、给出处；要展开机制，再顺着链接去读文章。</p>
-    <span class="count-label">{ordered.length} 条术语</span>
-  </section>
-  <section class="section">
+  <section class="section glossary-index">
+    <h1>术语词典</h1>
     {ordered.length > 0 ? (
       <>
         <label class="term-filter">
@@ -45,6 +39,11 @@ const ordered = [...withEnglish, ...withChinese];
   </section>
   <ArticleDrawer />
 </BaseLayout>
+
+<style>
+  .section.glossary-index { padding-top: 24px; }
+  .glossary-index h1 { margin: 0 0 14px; font-size: clamp(24px, 3vw, 32px); }
+</style>
 
 <script>
   const input = document.querySelector<HTMLInputElement>('#term-filter');
