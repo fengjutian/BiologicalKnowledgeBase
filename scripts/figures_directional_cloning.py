@@ -90,7 +90,7 @@ def save(img, name):
 def fig01():
     img, d = canvas(740)
     txt(d, (80, 46), "两端放什么位点，决定插入能不能定向", size=33, bold=True)
-    txt(d, (80, 98), "5′ RE 与 3′ RE 说的是「片段两个末端各有什么位点」，不是两种酶的分类。",
+    txt(d, (80, 98), "两个末端的位点组合，决定插入有没有唯一方向。",
         size=21, color=MUTED)
 
     def row(y, left_c, left_t, right_c, right_t, verdict, vcolor, sub, two_way):
@@ -306,5 +306,6 @@ if __name__ == "__main__":
     fig01()
     fig02()
     fig03()
+
 
 

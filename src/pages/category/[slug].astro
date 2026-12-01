@@ -1,4 +1,5 @@
 ---
+import { ArrowLeft } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
 import CategoryIcon from '../../components/CategoryIcon.astro';
@@ -14,7 +15,7 @@ const articles = (await getCollection('biology', ({ data }) => !data.draft && da
 ---
 <BaseLayout title={category.name} description={category.description}>
   <section class="page-hero">
-    <a class="back-link" href="/">← 返回首页</a>
+    <a class="back-link" href="/"><ArrowLeft size={15} aria-hidden="true" /> 返回首页</a>
     <span class="eyebrow">KNOWLEDGE DOMAIN</span>
     <h1 class="category-title"><span class="category-title-icon"><CategoryIcon name={category.icon} size={34} /></span>{category.name}</h1>
     <p>{category.description}</p>

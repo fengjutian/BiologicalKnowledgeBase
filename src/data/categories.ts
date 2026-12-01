@@ -6,5 +6,5 @@ export const categories = [
   { slug: 'biotechnology', name: '生物技术', description: '基因工程、分子克隆与实验技术', icon: 'microscope' },
   { slug: 'sequencing', name: 'DNA 测序', description: 'Sanger、NGS 与 Nanopore 技术', icon: 'test-tube' },
   { slug: 'bioinformatics', name: '生物信息学', description: '序列分析、基因组学与数据分析', icon: 'chart-network' },
-  { slug: 'microbiology', name: '微生物学', description: '细菌、病毒与微生物生态', icon: 'biohazard' }
+  { slug: 'microbiology', name: '微生物学', description: '细菌、病毒与微生物生态', icon: 'virus' }
 ] as const;
