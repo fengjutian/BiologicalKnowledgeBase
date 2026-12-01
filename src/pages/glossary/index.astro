@@ -2,6 +2,7 @@
 import { sitePath } from '../../site-path';
 import { ArrowLeft, ArrowRight, BookMarked } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleDrawer from '../../components/ArticleDrawer.astro';
 import { getCollection } from 'astro:content';
 
 const terms = (await getCollection('glossary', ({ data }) => !data.draft)).sort((a, b) =>
@@ -28,7 +29,7 @@ const ordered = [...withEnglish, ...withChinese];
         <p id="term-filter-status" class="term-filter-status" aria-live="polite"></p>
         <div class="term-grid" id="term-grid">
           {ordered.map((entry) => (
-            <a class="term-card" href={sitePath(`/glossary/${entry.id}/`)} data-search={`${entry.data.term} ${entry.data.en} ${entry.data.aliases.join(' ')}`.toLowerCase()}>
+            <a class="term-card" href={sitePath(`/glossary/${entry.id}/`)} data-drawer-label={entry.data.term} data-search={`${entry.data.term} ${entry.data.en} ${entry.data.aliases.join(' ')}`.toLowerCase()}>
               <span class="term-card-en">{entry.data.en}</span>
               <h3>{entry.data.term}</h3>
               <p>{entry.data.description}</p>
@@ -42,6 +43,7 @@ const ordered = [...withEnglish, ...withChinese];
       <div class="empty-state">术语层已就绪。添加 Markdown 词条后会显示在这里。</div>
     )}
   </section>
+  <ArticleDrawer />
 </BaseLayout>
 
 <script>

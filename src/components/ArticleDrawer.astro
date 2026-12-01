@@ -54,7 +54,7 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
       if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0 ||
           event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       const link = event.target instanceof Element &&
-        event.target.closest('.prose > .markdown-content a[href], .prose > .related a[href]');
+        event.target.closest('a[data-drawer-label][href], .prose > .markdown-content a[href], .prose > .related a[href]');
       if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download') ||
           (link.target && link.target !== '_self')) return;
 
@@ -71,7 +71,7 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
       request?.abort();
       const controller = new AbortController();
       request = controller;
-      drawer.label = link.textContent?.trim() || '相关概念';
+      drawer.label = link.dataset.drawerLabel || link.textContent?.trim() || '相关概念';
       fullArticle.href = url.href;
       preview.replaceChildren();
       externalPreview.replaceChildren();
