@@ -1,4 +1,5 @@
 ---
+import { sitePath } from '../../site-path';
 import { ArrowLeft, ArrowRight, List } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleDrawer from '../../components/ArticleDrawer.astro';
@@ -21,7 +22,7 @@ const related = allArticles
 ---
 <BaseLayout title={article.data.title} description={article.data.description}>
   <div class="article-shell">
-    <a class="back-link" href={`/category/${article.data.categorySlug}/`}><ArrowLeft size={15} aria-hidden="true" /> {article.data.category}</a>
+    <a class="back-link" href={sitePath(`/category/${article.data.categorySlug}/`)}><ArrowLeft size={15} aria-hidden="true" /> {article.data.category}</a>
     <article class="prose">
       <header class="article-heading">
         <span class="eyebrow">{article.data.category}</span>
@@ -49,7 +50,7 @@ const related = allArticles
       {related.length > 0 && (
         <section class="related">
           <h2>继续探索</h2>
-          {related.map((item) => <a href={`/knowledge/${item.id}/`}>{item.data.title}<ArrowRight size={16} aria-hidden="true" /></a>)}
+          {related.map((item) => <a href={sitePath(`/knowledge/${item.id}/`)}>{item.data.title}<ArrowRight size={16} aria-hidden="true" /></a>)}
         </section>
       )}
     </article>

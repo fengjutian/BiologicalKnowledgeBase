@@ -30,6 +30,7 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
 </style>
 
 <script>
+  import { sitePath } from '../site-path';
   import '@shoelace-style/shoelace/dist/components/drawer/drawer.js';
   import type SlDrawer from '@shoelace-style/shoelace/dist/components/drawer/drawer.js';
 
@@ -60,7 +61,7 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
       const url = new URL(link.href);
       const external = url.origin !== location.origin;
       if (!['http:', 'https:'].includes(url.protocol) ||
-          (!external && (!url.pathname.startsWith('/knowledge/') || url.pathname === location.pathname || url.hash))) return;
+          (!external && (!url.pathname.startsWith(sitePath('/knowledge/')) || url.pathname === location.pathname || url.hash))) return;
 
       event.preventDefault();
       trigger = link;

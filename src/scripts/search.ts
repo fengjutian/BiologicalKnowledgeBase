@@ -1,4 +1,5 @@
 import Fuse from 'fuse.js';
+import { sitePath } from '../site-path';
 
 type SearchRecord = {
   id: string;
@@ -15,7 +16,7 @@ const results = document.querySelector<HTMLDivElement>('#search-results');
 const status = document.querySelector<HTMLDivElement>('#search-status');
 
 if (input && results && status) {
-  const response = await fetch('/search.json');
+  const response = await fetch(sitePath('/search.json'));
   const records = await response.json() as SearchRecord[];
   const fuse = new Fuse(records, {
     keys: [
@@ -34,7 +35,7 @@ if (input && results && status) {
     for (const item of items) {
       const link = document.createElement('a');
       link.className = 'article-card';
-      link.href = `/knowledge/${item.id}/`;
+      link.href = sitePath(`/knowledge/${item.id}/`);
 
       const category = document.createElement('span');
       category.className = 'eyebrow';
