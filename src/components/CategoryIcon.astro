@@ -1,0 +1,33 @@
+---
+import {
+  Biohazard,
+  ChartNetwork,
+  CircleDotDashed,
+  Dna,
+  FlaskConical,
+  Microscope,
+  Sprout,
+  TestTubeDiagonal,
+} from '@lucide/astro';
+
+const icons = {
+  biohazard: Biohazard,
+  'chart-network': ChartNetwork,
+  cell: CircleDotDashed,
+  dna: Dna,
+  flask: FlaskConical,
+  microscope: Microscope,
+  sprout: Sprout,
+  'test-tube': TestTubeDiagonal,
+} as const;
+
+interface Props {
+  name: keyof typeof icons;
+  size?: number;
+}
+
+const { name, size = 27 } = Astro.props;
+const Icon = icons[name];
+---
+
+<Icon size={size} stroke-width={1.8} aria-hidden="true" />

@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import CategoryIcon from '../components/CategoryIcon.astro';
 import { getCollection } from 'astro:content';
 import { categories } from '../data/categories';
 
@@ -36,7 +37,7 @@ const latest = articles.slice(0, 6);
     <div class="category-grid">
       {categories.map((category) => (
         <a class="category-card" href={`/category/${category.slug}/`}>
-          <span class="category-icon">{category.icon}</span>
+          <span class="category-icon"><CategoryIcon name={category.icon} /></span>
           <h3>{category.name}</h3>
           <p>{category.description}</p>
           <span class="card-arrow">探索领域 →</span>

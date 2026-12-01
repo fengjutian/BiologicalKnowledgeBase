@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ArticleCard from '../../components/ArticleCard.astro';
+import CategoryIcon from '../../components/CategoryIcon.astro';
 import { getCollection } from 'astro:content';
 import { categories } from '../../data/categories';
 
@@ -15,7 +16,7 @@ const articles = (await getCollection('biology', ({ data }) => !data.draft && da
   <section class="page-hero">
     <a class="back-link" href="/">← 返回首页</a>
     <span class="eyebrow">KNOWLEDGE DOMAIN</span>
-    <h1>{category.icon} {category.name}</h1>
+    <h1 class="category-title"><span class="category-title-icon"><CategoryIcon name={category.icon} size={34} /></span>{category.name}</h1>
     <p>{category.description}</p>
     <span class="count-label">{articles.length} 篇知识文章</span>
   </section>
