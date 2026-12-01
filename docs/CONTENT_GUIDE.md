@@ -41,6 +41,22 @@ draft: false
 例如：
 限制性内切酶（Restriction Endonuclease）。
 
+## 插图规则
+
+- 图片放在 `public/images/<article-slug>/`，正文用绝对路径引用：`/images/<article-slug>/fig-01-xxx.png`。
+- 正文用 HTML 的 `<figure>` + `<figcaption>`，不要用 `![]()` 单行图片：
+
+```html
+<figure class="article-figure">
+  <img src="/images/restriction-enzyme/fig-01-ecori-anatomy.png" alt="一句话描述图中发生的事" />
+  <figcaption><strong>图 1</strong> 正文之外的补充说明，一到两句话。</figcaption>
+</figure>
+```
+
+- 图内文字用中文短句，标题写清「讲的是什么机制」，不要写「示意图」。
+- 生成脚本放在 `scripts/figures_<slug>.py`，用 Pillow（项目未引入 matplotlib），宽 1400 px，输出后必须打开 PNG 检查一次。
+- `alt` 文本要能替代图片传达结论，供搜索与无障碍使用。
+
 ## 引用规则
 
 优先级建议：
