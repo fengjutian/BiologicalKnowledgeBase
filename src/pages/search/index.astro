@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+---
+<BaseLayout title="搜索知识" description="搜索生物学与生命科学知识">
+  <section class="page-hero search-hero">
+    <span class="eyebrow">KNOWLEDGE SEARCH</span>
+    <h1>搜索知识</h1>
+    <p>使用中文名称、英文术语或关键词查找知识内容。</p>
+    <label class="search-box">
+      <span aria-hidden="true">⌕</span>
+      <input id="knowledge-search" type="search" placeholder="例如：酶切位点 / Restriction Site / PCR" autocomplete="off" />
+    </label>
+    <p class="search-hint">支持标题、摘要与标签检索</p>
+  </section>
+  <section class="section search-results-section">
+    <div id="search-status" class="search-status" aria-live="polite">正在准备搜索索引…</div>
+    <div id="search-results" class="article-grid"></div>
+  </section>
+  <script>
+    import '../../scripts/search.ts';
+  </script>
+</BaseLayout>

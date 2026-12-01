@@ -1,0 +1,32 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { getCollection } from 'astro:content';
+import { categories } from '../../data/categories';
+
+export function getStaticPaths() {
+  return categories.map((category) => ({ params: { slug: category.slug }, props: { category } }));
+}
+const { category } = Astro.props;
+const articles = (await getCollection('biology', ({ data }) => !data.draft && data.categorySlug === category.slug))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<BaseLayout title={category.name} description={category.description}>
+  <section class="page-hero">
+    <a class="back-link" href="/">← 返回首页</a>
+    <span class="eyebrow">KNOWLEDGE DOMAIN</span>
+    <h1>{category.icon} {category.name}</h1>
+    <p>{category.description}</p>
+    <span class="count-label">{articles.length} 篇知识文章</span>
+  </section>
+  <section class="section">
+    {articles.length > 0 ? (
+      <div class="article-grid">
+        {articles.map((article) => (
+          <ArticleCard href={`/knowledge/${article.id}/`} title={article.data.title}
+            description={article.data.description} category={article.data.category} date={article.data.date} />
+        ))}
+      </div>
+    ) : <div class="empty-state">该领域暂时还没有发布文章。</div>}
+  </section>
+</BaseLayout>

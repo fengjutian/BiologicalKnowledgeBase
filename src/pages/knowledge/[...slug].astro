@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const articles = await getCollection('biology', ({ data }) => !data.draft);
+  return articles.map((article) => ({
+    params: { slug: article.id },
+    props: { article }
+  }));
+}
+const { article } = Astro.props;
+const { Content } = await render(article);
+const allArticles = await getCollection('biology', ({ data }) => !data.draft);
+const related = allArticles
+  .filter((item) => item.id !== article.id && item.data.categorySlug === article.data.categorySlug)
+  .slice(0, 4);
+---
+<BaseLayout title={article.data.title} description={article.data.description}>
+  <div class="article-shell">
+    <a class="back-link" href={`/category/${article.data.categorySlug}/`}>← {article.data.category}</a>
+    <article class="prose">
+      <header class="article-heading">
+        <span class="eyebrow">{article.data.category}</span>
+        <h1>{article.data.title}</h1>
+        <p class="article-description">{article.data.description}</p>
+        <div class="article-byline">
+          <span>{article.data.author}</span>
+          <span>{article.data.date.toLocaleDateString('zh-CN')}</span>
+        </div>
+        <div class="tag-row">{article.data.tags.map((tag) => <span class="tag">{tag}</span>)}</div>
+      </header>
+      <div class="markdown-content"><Content /></div>
+      {related.length > 0 && (
+        <section class="related">
+          <h2>继续探索</h2>
+          {related.map((item) => <a href={`/knowledge/${item.id}/`}>{item.data.title}<span>→</span></a>)}
+        </section>
+      )}
+    </article>
+  </div>
+</BaseLayout>
