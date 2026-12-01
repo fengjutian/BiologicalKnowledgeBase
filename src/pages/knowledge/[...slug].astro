@@ -38,7 +38,7 @@ const related = allArticles
           <h2 id="article-toc-title"><List size={18} aria-hidden="true" /> 目录</h2>
           <ul>
             {contents.map(({ depth, slug, text }) => (
-              <li class:list={{ 'toc-subheading': depth === 3 }}>
+              <li data-heading={slug} class:list={{ 'toc-subheading': depth === 3 }}>
                 <a href={`#${encodeURIComponent(slug)}`}>{text}</a>
               </li>
             ))}
@@ -56,3 +56,45 @@ const related = allArticles
   </div>
   <ArticleDrawer />
 </BaseLayout>
+
+<script>
+  const toc = document.querySelector('.article-toc');
+  const content = document.querySelector('.prose > .markdown-content');
+
+  if (toc && content) {
+    const entries = new Map(
+      Array.from(toc.querySelectorAll<HTMLElement>('[data-heading]'), (entry) => [entry.dataset.heading, entry])
+    );
+    let previousEntry: HTMLElement | undefined;
+    let headingId = '';
+    let index = 0;
+
+    for (const block of content.children) {
+      if (/^H[1-6]$/.test(block.tagName)) {
+        headingId = block.id;
+        previousEntry = block.tagName === 'H2' ? entries.get(headingId) : undefined;
+        index = 0;
+      }
+      if (!previousEntry || !block.matches('ul, ol')) continue;
+
+      for (const item of block.children) {
+        const label = item.querySelector(':scope > strong:first-child, :scope > p:first-child > strong:first-child');
+        if (!label?.textContent?.trim() || label.previousSibling?.textContent?.trim()) continue;
+
+        if (!item.id) {
+          let id: string;
+          do { id = `${headingId}-item-${++index}`; } while (document.getElementById(id));
+          item.id = id;
+        }
+        const entry = document.createElement('li');
+        entry.className = 'toc-subheading';
+        const link = document.createElement('a');
+        link.href = `#${encodeURIComponent(item.id)}`;
+        link.textContent = label.textContent.trim();
+        entry.append(link);
+        previousEntry.after(entry);
+        previousEntry = entry;
+      }
+    }
+  }
+</script>

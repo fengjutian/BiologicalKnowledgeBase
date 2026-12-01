@@ -5,6 +5,7 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
 <sl-drawer id="article-drawer" label="相关概念" placement="end">
   <p data-status role="status"></p>
   <div class="markdown-content" data-preview></div>
+  <div data-external-preview></div>
   <a slot="footer" class="text-link" data-full-article>打开完整文章</a>
 </sl-drawer>
 
@@ -18,6 +19,14 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
   .markdown-content { padding-top: 0; }
   [data-preview] :global(figure) { margin-inline: 0; }
   [data-preview] > :global(:first-child) { margin-top: 0; }
+  [data-external-preview] :global(iframe) {
+    display: block;
+    width: 100%;
+    height: max(240px, calc(100dvh - 190px));
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--surface);
+  }
 </style>
 
 <script>
@@ -26,14 +35,18 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
 
   const drawer = document.querySelector<SlDrawer>('#article-drawer');
   const preview = drawer?.querySelector<HTMLElement>('[data-preview]');
+  const externalPreview = drawer?.querySelector<HTMLElement>('[data-external-preview]');
   const status = drawer?.querySelector<HTMLElement>('[data-status]');
   const fullArticle = drawer?.querySelector<HTMLAnchorElement>('[data-full-article]');
 
-  if (drawer && preview && status && fullArticle) {
+  if (drawer && preview && externalPreview && status && fullArticle) {
     let request: AbortController | undefined;
     let trigger: HTMLAnchorElement | undefined;
 
-    drawer.addEventListener('sl-hide', () => request?.abort());
+    drawer.addEventListener('sl-hide', () => {
+      request?.abort();
+      externalPreview.replaceChildren();
+    });
     drawer.addEventListener('sl-after-hide', () => trigger?.focus({ preventScroll: true }));
 
     document.addEventListener('click', async (event) => {
@@ -57,12 +70,23 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
       drawer.label = link.textContent?.trim() || '相关概念';
       fullArticle.href = url.href;
       preview.replaceChildren();
+      externalPreview.replaceChildren();
       fullArticle.textContent = external ? '在新标签页打开来源' : '打开完整文章';
       fullArticle.target = external ? '_blank' : '_self';
       fullArticle.rel = external ? 'noopener noreferrer' : '';
-      status.textContent = external ? `外部参考资料 · ${url.hostname}` : '正在加载文章…';
+      status.textContent = external ? '若预览无法显示，请在新标签页打开来源。' : '正在加载文章…';
       void drawer.show();
-      if (external) return;
+      if (external) {
+        const embedUrl = new URL(url);
+        embedUrl.protocol = 'https:';
+        const frame = document.createElement('iframe');
+        frame.title = drawer.label;
+        frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+        frame.referrerPolicy = 'no-referrer';
+        frame.src = embedUrl.href;
+        externalPreview.append(frame);
+        return;
+      }
 
       try {
         const response = await fetch(url, { signal: controller.signal, mode: 'same-origin' });

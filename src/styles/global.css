@@ -72,7 +72,7 @@ a { color: inherit; text-decoration: none; }
 .article-toc a { display:block; padding:5px 0; color:var(--muted); font-size:14px; line-height:1.5; }
 .article-toc a:hover, .article-toc a:focus-visible { color:var(--green-dark); text-decoration:underline; }
 .article-toc .toc-subheading { padding-inline-start:14px; }
-.markdown-content :is(h2,h3)[id] { scroll-margin-top:24px; }
+.markdown-content :is(h2,h3,li)[id] { scroll-margin-top:24px; }
 @media (min-width:1200px) {
   .article-shell:has(.article-toc) { max-width:1160px; }
   .prose:has(> .article-toc) { display:grid; grid-template-columns:minmax(0, 802px) minmax(0, 240px); column-gap:70px; }
