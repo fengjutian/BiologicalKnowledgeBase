@@ -1,0 +1,89 @@
+---
+import '@shoelace-style/shoelace/dist/themes/light.css';
+---
+
+<sl-drawer id="article-drawer" label="相关概念" placement="end">
+  <p data-status role="status"></p>
+  <div class="markdown-content" data-preview></div>
+  <a slot="footer" class="text-link" data-full-article>打开完整文章</a>
+</sl-drawer>
+
+<style>
+  sl-drawer { --size: min(100vw, 500px); }
+  sl-drawer:not([open]):not(:defined) { display: none; }
+  sl-drawer::part(panel) { background: var(--bg); }
+  sl-drawer::part(title) { color: var(--green-dark); font-weight: 700; }
+  sl-drawer::part(overlay) { background: rgb(29 48 39 / 18%); }
+  sl-drawer::part(footer) { border-top: 1px solid var(--line); }
+  .markdown-content { padding-top: 0; }
+  [data-preview] :global(figure) { margin-inline: 0; }
+  [data-preview] > :global(:first-child) { margin-top: 0; }
+</style>
+
+<script>
+  import '@shoelace-style/shoelace/dist/components/drawer/drawer.js';
+  import type SlDrawer from '@shoelace-style/shoelace/dist/components/drawer/drawer.js';
+
+  const drawer = document.querySelector<SlDrawer>('#article-drawer');
+  const preview = drawer?.querySelector<HTMLElement>('[data-preview]');
+  const status = drawer?.querySelector<HTMLElement>('[data-status]');
+  const fullArticle = drawer?.querySelector<HTMLAnchorElement>('[data-full-article]');
+
+  if (drawer && preview && status && fullArticle) {
+    let request: AbortController | undefined;
+    let trigger: HTMLAnchorElement | undefined;
+
+    drawer.addEventListener('sl-hide', () => request?.abort());
+    drawer.addEventListener('sl-after-hide', () => trigger?.focus({ preventScroll: true }));
+
+    document.addEventListener('click', async (event) => {
+      if (!(event instanceof MouseEvent) || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const link = event.target instanceof Element &&
+        event.target.closest('.prose > .markdown-content a[href], .prose > .related a[href]');
+      if (!(link instanceof HTMLAnchorElement) || link.hasAttribute('download') ||
+          (link.target && link.target !== '_self')) return;
+
+      const url = new URL(link.href);
+      const external = url.origin !== location.origin;
+      if (!['http:', 'https:'].includes(url.protocol) ||
+          (!external && (!url.pathname.startsWith('/knowledge/') || url.pathname === location.pathname || url.hash))) return;
+
+      event.preventDefault();
+      trigger = link;
+      request?.abort();
+      const controller = new AbortController();
+      request = controller;
+      drawer.label = link.textContent?.trim() || '相关概念';
+      fullArticle.href = url.href;
+      preview.replaceChildren();
+      fullArticle.textContent = external ? '在新标签页打开来源' : '打开完整文章';
+      fullArticle.target = external ? '_blank' : '_self';
+      fullArticle.rel = external ? 'noopener noreferrer' : '';
+      status.textContent = external ? `外部参考资料 · ${url.hostname}` : '正在加载文章…';
+      void drawer.show();
+      if (external) return;
+
+      try {
+        const response = await fetch(url, { signal: controller.signal, mode: 'same-origin' });
+        if (!response.ok) throw new Error('Article unavailable');
+        const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const content = page.querySelector('.prose > .markdown-content');
+        if (!content) throw new Error('Article content missing');
+        if (controller.signal.aborted) return;
+
+        // Keep preview fragments from colliding with the current article's headings.
+        content.querySelectorAll('[id]').forEach((element) => element.removeAttribute('id'));
+        content.querySelectorAll('a[href], img[src]').forEach((element) => {
+          const attr = element.matches('a') ? 'href' : 'src';
+          element.setAttribute(attr, new URL(element.getAttribute(attr)!, response.url).href);
+        });
+        drawer.label = page.querySelector('.article-heading h1')?.textContent?.trim() || drawer.label;
+        preview.replaceChildren(...content.childNodes);
+        status.textContent = '';
+      } catch {
+        if (!controller.signal.aborted) status.textContent = '暂时无法加载预览，可以打开完整文章。';
+      }
+    });
+  }
+</script>

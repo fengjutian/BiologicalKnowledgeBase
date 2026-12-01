@@ -1,6 +1,7 @@
 ---
 import { ArrowLeft, ArrowRight, List } from '@lucide/astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArticleDrawer from '../../components/ArticleDrawer.astro';
 import { getCollection, render } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -53,4 +54,5 @@ const related = allArticles
       )}
     </article>
   </div>
+  <ArticleDrawer />
 </BaseLayout>
