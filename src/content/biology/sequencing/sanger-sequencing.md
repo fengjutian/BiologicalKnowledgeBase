@@ -73,6 +73,9 @@ DNA 聚合酶在模板链指导下延伸新链。普通 dNTP 具有可供后续�
 
 ## 6. 相关知识
 
+- [Sanger 峰图怎么看](/knowledge/sequencing/sanger-chromatogram/)：从单峰、叠峰和低质量区判断读段是否可信。
+- [四种测序技术怎么选](/knowledge/sequencing/sequencing-platforms/)：按研究问题比较 Sanger、Illumina、Nanopore 和 PacBio HiFi。
+
 - [PCR：聚合酶链式反应](/knowledge/biotechnology/pcr/)
 - [限制性内切酶与酶切位点](/knowledge/biotechnology/restriction-enzyme/)
 
