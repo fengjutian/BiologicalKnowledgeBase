@@ -36,6 +36,7 @@ export const GET: APIRoute = async () => {
     getCollection('glossary', ({ data }) => !data.draft),
   ]);
 
+  articles.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
   const articleRecords: SearchRecord[] = articles.map((article) => ({
     id: article.id,
     kind: 'article',

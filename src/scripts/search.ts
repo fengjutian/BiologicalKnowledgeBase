@@ -62,8 +62,8 @@ if (input && results && status) {
 
   /** 默认视图：先给两条术语（一个问题一条），再补文章。 */
   const overview = () => [
-    ...records.filter((record) => record.kind === 'term').slice(0, 2),
-    ...records.filter((record) => record.kind === 'article').slice(0, 4)
+    ...records.filter((record) => record.kind === 'article'),
+    ...records.filter((record) => record.kind === 'term').slice(0, 2)
   ];
 
   const search = () => {
