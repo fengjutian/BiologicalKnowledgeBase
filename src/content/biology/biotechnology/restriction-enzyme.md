@@ -4,7 +4,7 @@ description: "把酶切位点、切口和酶切片段分开看：EcoRI 如何认
 category: "生物技术"
 categorySlug: "biotechnology"
 tags: ["限制性内切酶", "Restriction Enzyme", "酶切位点", "黏性末端", "分子克隆"]
-date: 2026-12-01
+date: "2026-12-01T10:13:39+08:00"
 author: "BioKnowledge"
 featured: true
 draft: false

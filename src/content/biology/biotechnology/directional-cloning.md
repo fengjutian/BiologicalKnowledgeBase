@@ -4,7 +4,7 @@ description: "两端位点怎么决定插入方向：定向克隆的前提、cDN
 category: "生物技术"
 categorySlug: "biotechnology"
 tags: ["定向克隆", "限制性内切酶", "5′ RE", "3′ RE", "cDNA 文库"]
-date: 2026-12-01
+date: "2026-12-01T10:40:42+08:00"
 author: "BioKnowledge"
 featured: false
 draft: false

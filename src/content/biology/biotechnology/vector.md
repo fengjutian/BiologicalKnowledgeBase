@@ -4,7 +4,7 @@ description: "载体不是空圆圈，而是复制、筛选、插入三件事同
 category: "生物技术"
 categorySlug: "biotechnology"
 tags: ["Vector", "载体", "质粒", "pUC19", "分子克隆", "酶切位点"]
-date: 2026-12-01
+date: "2026-12-01T13:47:34+08:00"
 author: "BioKnowledge"
 featured: true
 draft: false

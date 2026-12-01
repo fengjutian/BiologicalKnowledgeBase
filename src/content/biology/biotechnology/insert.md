@@ -4,7 +4,7 @@ description: "Insert 不是一种特殊的 DNA，而是目标片段在克隆中�
 category: "生物技术"
 categorySlug: "biotechnology"
 tags: ["Insert", "插入片段", "分子克隆", "定向克隆", "蓝白斑筛选", "GFP"]
-date: 2026-12-01
+date: "2026-12-01T11:24:55+08:00"
 author: "BioKnowledge"
 featured: true
 draft: false
