@@ -141,6 +141,7 @@ II 型酶内部还能再分。EcoRI 这类（REBASE 记为 subtype P）识别与
 ## 10. 相关概念
 
 - [PCR：聚合酶链式反应](/knowledge/biotechnology/pcr/)——扩增出带酶切位点的片段，是克隆的第一步。
+- [5′ RE 与 3′ RE：定向克隆](/knowledge/biotechnology/directional-cloning/)——把末端知识用起来：怎么让插入只有一个方向。
 - [Sanger 测序原理](/knowledge/sequencing/sanger-sequencing/)——验证接缝序列的标准手段。
 - 延伸阅读方向：同尾酶与位点丢失、双酶切缓冲液兼容性、载体去磷酸化、Golden Gate 组装。
 
