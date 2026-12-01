@@ -35,5 +35,10 @@ export default defineConfig({
   output: 'static',
   site: 'https://fengjutian.github.io',
   base,
+  vite: {
+    optimizeDeps: {
+      include: ['@shoelace-style/shoelace/dist/components/drawer/drawer.js', 'fuse.js']
+    }
+  },
   markdown: { remarkPlugins: [prefixFigureImages], rehypePlugins: [prefixMarkdownUrls] }
 });
