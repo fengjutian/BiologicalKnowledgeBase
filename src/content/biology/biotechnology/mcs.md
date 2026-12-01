@@ -56,7 +56,7 @@ draft: false
 
 ## 2. 把 57 bp 摊开
 
-pUC19 是讨论 MCS 最合适的样本：它足够小，注释齐全，参考序列公开（[M77789.1](https://www.ncbi.nlm.nih.gov/nuccore/M77789.1)，Addgene [#50005](https://www.addgene.org/50005/)），而且它的 MCS 只有 57 bp。
+[pUC19](/glossary/puc19/) 是讨论 MCS 最合适的样本：它足够小，注释齐全，参考序列公开（[M77789.1](https://www.ncbi.nlm.nih.gov/nuccore/M77789.1)，Addgene [#50005](https://www.addgene.org/50005/)），而且它的 MCS 只有 57 bp。
 
 | 酶 | 识别序列 | 切口 | 末端 | M77789.1 坐标 |
 |---|---|---|---|---|
@@ -205,6 +205,8 @@ Gibson 组装（[Gibson et al., 2009](https://doi.org/10.1038/nmeth.1318)）用 
 | 验证 | 菌落 PCR、酶切图谱、接缝测序三者提前设计 |
 
 ## 10. 相关概念
+
+词典速查：[MCS](/glossary/mcs/)、[质粒](/glossary/plasmid/)、[载体](/glossary/vector/)、[插入片段](/glossary/insert/)、[酶切位点](/glossary/restriction-site/)、[黏性末端](/glossary/sticky-end/)。
 
 - [pUC19](/glossary/puc19/)——本文反复拆解的那条 2,686 bp 载体，术语卡里有一页版属性表。
 - [Vector（载体）：不是装基因的容器，而是一份可执行的复制契约](/knowledge/biotechnology/vector/)——MCS 只是载体的三项承诺之一，复制和筛选同样不能缺。

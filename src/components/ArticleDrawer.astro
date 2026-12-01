@@ -60,8 +60,11 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
 
       const url = new URL(link.href);
       const external = url.origin !== location.origin;
+      const glossary = !external && url.pathname.startsWith(sitePath('/glossary/')) &&
+        url.pathname !== sitePath('/glossary/');
+      const knowledge = !external && url.pathname.startsWith(sitePath('/knowledge/'));
       if (!['http:', 'https:'].includes(url.protocol) ||
-          (!external && (!url.pathname.startsWith(sitePath('/knowledge/')) || url.pathname === location.pathname || url.hash))) return;
+          (!external && ((!knowledge && !glossary) || url.pathname === location.pathname || url.hash))) return;
 
       event.preventDefault();
       trigger = link;
@@ -72,10 +75,12 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
       fullArticle.href = url.href;
       preview.replaceChildren();
       externalPreview.replaceChildren();
-      fullArticle.textContent = external ? '在新标签页打开来源' : '打开完整文章';
+      const fullLabel = glossary ? '打开完整词条' : '打开完整文章';
+      fullArticle.textContent = external ? '在新标签页打开来源' : fullLabel;
       fullArticle.target = external ? '_blank' : '_self';
       fullArticle.rel = external ? 'noopener noreferrer' : '';
-      status.textContent = external ? '若预览无法显示，请在新标签页打开来源。' : '正在加载文章…';
+      status.textContent = external ? '若预览无法显示，请在新标签页打开来源。' :
+        glossary ? '正在加载词条…' : '正在加载文章…';
       void drawer.show();
       if (external) {
         const embedUrl = new URL(url);
@@ -107,7 +112,7 @@ import '@shoelace-style/shoelace/dist/themes/light.css';
         preview.replaceChildren(...content.childNodes);
         status.textContent = '';
       } catch {
-        if (!controller.signal.aborted) status.textContent = '暂时无法加载预览，可以打开完整文章。';
+        if (!controller.signal.aborted) status.textContent = `暂时无法加载预览，可以点击「${fullLabel}」。`;
       }
     });
   }
